@@ -1,7 +1,7 @@
 # Cyber Range — Proyecto Integrador de Pentesting
 
 Entorno reproducible basado en **Infraestructura como Código (IaC)** con **Vagrant + VirtualBox + Docker**.
-No se comparten archivos `.ova` ni VMs pesadas: todo se construye automáticamente desde este repositorio.
+No se comparten archivos `.ova` ni VMs: todo se construye desde este repositorio.
 
 ## Arquitectura del Cyber Range
 
