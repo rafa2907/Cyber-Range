@@ -1,0 +1,21 @@
+# Servicios vulnerables en contenedores (se ejecutan dentro de linux-target: 192.168.56.10)
+services:
+  # Ejemplo 1: Portal web de prueba (pueden reemplazarlo o agregar más servicios)
+  # Cada aplicación web o servicio vulnerable va aquí como un servicio separado.
+  web-intranet:
+    image: nginx:alpine
+    container_name: cr-web-intranet
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    # Pueden montar una carpeta local con su app PHP/Python/Node vulnerable:
+    # volumes:
+    #   - ./apps/web-intranet:/usr/share/nginx/html:ro
+
+  # Ejemplo 2 (descomentar cuando agreguen su app vulnerable, ej. DVWA o app propia):
+  # app-sqli:
+  #   image: vulnerables/web-dvwa
+  #   container_name: cr-app-sqli
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8080:80"

@@ -1,0 +1,18 @@
+# Vagrant & VirtualBox (nunca subir imágenes ni discos virtuales)
+.vagrant/
+*.box
+*.ova
+*.ovf
+*.vmdk
+*.vdi
+*.vhd
+
+# Logs y capturas temporales
+*.pcap
+*.pcapng
+*.log
+
+# Secretos o variables locales
+.env
+*.key
+*.pem
