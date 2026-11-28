@@ -1,9 +1,10 @@
 # Cyber Range: Real Casa de Reserva (`rcr.intra`) — Proyecto Integrador de Pentesting
 
 Entorno reproducible basado en **Infraestructura como Código (IaC)** con **Vagrant + VirtualBox + Docker**.
-Escenario ficticio de auditoría de seguridad sobre la institución financiera simulada **Real Casa de Reserva** (`rcr.intra`), con banderas tipo CTF en formato `RCR{...}`.
+No se comparten archivos `.ova` ni VMs: todo se construye desde este repositorio.
+Escenario ficticio de auditoría de seguridad sobre la institución simulada **Real Casa de Reserva** (`rcr.intra`).
 
-> **Aviso ético:** Todos los datos, cuentas, saldos y servicios son 100% ficticios para uso exclusivo en laboratorio controlado (Sección 8).
+> **Aviso ético:** Todos los datos, cuentas y servicios son 100% ficticios para uso exclusivo en laboratorio controlado (Sección 8).
 
 ## Arquitectura del Cyber Range
 
