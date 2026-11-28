@@ -1,0 +1,88 @@
+# Ficha Técnica del Cyber Range — Real Casa de Reserva (`rcr.intra`)
+
+> Documento vivo alineado a las Secciones **6**, **11.1** y **12** de `ProyectoIntegrador_Pentesting_2026.pdf`. Entorno 100% ficticio de uso exclusivo académico.
+
+---
+
+## 1. Tipología del Cyber Range (Marco NICE — Sección 6)
+
+- **Tipo:** **Híbrido** (máquinas virtuales en VirtualBox + contenedores Docker en red privada aislada + prototipo de hardware físico en laboratorio).
+- **Componentes técnicos (NICE):**
+  - **Capa de orquestación:** `Vagrantfile`, scripts modulares (`provision/`) y `docker-compose.yml`.
+  - **Infraestructura subyacente:** Equipo físico local / laboratorio.
+  - **Capa de virtualización:** VirtualBox + Docker Engine (en `linux-target`).
+  - **Infraestructura objetivo:** `linux-target` (`192.168.56.10`) y `windows-target` (`192.168.56.20`) bajo el dominio interno ficticio **`rcr.intra`**.
+
+---
+
+## 2. Inventario de Nodos y Puertos Reservados (Sección 11.1)
+
+### Nodo 1: `linux-target` (`192.168.56.10` / `intranet.rcr.intra`)
+- **Sistema Operativo:** Ubuntu 22.04 LTS (`bento/ubuntu-22.04`)
+- **Logs ubicados en:** `/var/log/auth.log`, `/var/log/syslog`, `/var/log/cyberrange/rsyncd.log`, `docker compose logs`.
+- **Procedimiento de reseteo:** `vagrant destroy -f linux-target && vagrant up linux-target` (o snapshot en VirtualBox).
+
+| Puerto | Servicio / Contenedor | Elemento (Secc. 12) | Estado |
+|---|---|---|---|
+| `22/tcp` | OpenSSH | #7 Autenticación | Implementado |
+| `80/tcp` | `rcr-web-intranet` (Portal `rcr.intra` + `robots.txt`) | Base / Reconocimiento | Implementado |
+| `873/tcp` | `rsyncd` (`conciliacion_bak`, sin cifrado) | #15 Vulnerabilidad de red | Implementado |
+| `8081/tcp` | `rcr-cmd-injection` (Diagnóstico ICMP con filtro parcial) | #3 Inyección de código (1/2) | Implementado |
+| `8082/tcp` | Reservado: Vulnerabilidades web (compañeros) | #2 Web (2) | Pendiente |
+| `8083/tcp` | `rcr-ssti-recibos` (Previsualizador Jinja2 — CWE-1336) | #3 Inyección de código (2/2) | Implementado |
+| `8084/tcp` | Reservado: App con CVE conocida (1/2) | #4 CVE (1/2) | Pendiente |
+| `8085/tcp` | Reservado: App con CVE conocida (2/2) | #4 CVE (2/2) | Pendiente |
+| `8086/tcp` | Reservado: App vulnerable a DoS (compañeros) | #12 DoS | Pendiente |
+| `8087/tcp` | Reservado: Portal interno simulado | #14 Ingeniería social | Pendiente |
+
+### Nodo 2: `windows-target` (`192.168.56.20` / `boveda-win.rcr.intra`)
+- **Sistema Operativo:** Windows Server 2022 (`StefanScherer/windows_2022`)
+- **Logs ubicados en:** Visor de Eventos de Windows (`Security`, `System`, `Microsoft-Windows-PowerShell/Operational`).
+
+---
+
+## 3. Cuentas de Laboratorio y Flujo Encadenado (Dificultad Progresiva)
+
+| Fase | Hallazgo / Servicio | Qué aporta a la siguiente fase | Código de Evidencia |
+|---|---|---|---|
+| 1. Reconocimiento (`:80`) | Portal institucional y `/robots.txt` | Formato de cuentas (`m.velazquez`) y pista de respaldo `rsync` | — |
+| 2. Red (`:873/tcp`) | Módulo `rsync` abierto (`conciliacion_bak`) | Revela la ruta interna `/var/www/config/enlace_atm.ini` del puerto `8081` | `RCR-AUDIT-15-7820` |
+| 3. Inyección (`:8081/tcp`) | Validación regex IPv4 incompleta (`CWE-78`) | Lectura de `/var/www/config/enlace_atm.ini` con credencial de `svc_enlace` | `RCR-CTRL-03A-9941` |
+| 4. Autenticación (`:22/tcp`) | Reutilización de credencial en SSH (`svc_enlace`) | Acceso local a `/home/svc_enlace/auditoria/bitacora_conciliacion.log` | `RCR-AUDIT-07-4410` |
+
+| Nodo / Servicio | Rol simulado | Usuario | Credencial configurada | CWE asociado |
+|---|---|---|---|---|
+| `linux-target` (SSH) | Coordinación técnica | `m.velazquez` | `Reserva2026` | CWE-521 (política débil predecible) |
+| `linux-target` (SSH) | Cuenta de servicio | `svc_enlace` | `Enlace#RCR_904` | CWE-256 / Reutilización desde archivo `.ini` |
+
+---
+
+## 4. Detalle Técnico y Validación (Sección 12)
+
+### Elemento #15: Servicio de red mal segmentado y sin cifrado (`rsyncd` en `873/tcp`)
+- **Archivo IaC:** `provision/linux/modules/15_red.sh`
+- **CWE:** CWE-284 (*Improper Access Control*) y CWE-319 (*Cleartext Transmission*)
+- **Justificación pedagógica:** Sustituye el cliché de FTP anónimo por un demonio de respaldos `rsync` expuesto en la subred interna, frecuente en servidores Linux mal segmentados.
+- **Verificación de laboratorio:**
+  1. Detectar el puerto `873/tcp` con `nmap -sV -p 80,873,8081 192.168.56.10`.
+  2. Listar módulos disponibles: `rsync rsync://192.168.56.10/`
+  3. Descargar los archivos del módulo `conciliacion_bak` y verificar la transmisión en claro en Wireshark.
+- **Mitigación:** Restringir `hosts allow`, exigir túnel SSH para `rsync` y deshabilitar listado público de módulos.
+
+### Elemento #3 (1/2): Validación incompleta de entrada en diagnóstico ICMP (`8081/tcp`)
+- **Archivo IaC:** `docker/apps/cmd-injection/src/index.php`
+- **CWE:** CWE-78 (*OS Command Injection*) y CWE-185 (*Incorrect Regular Expression*)
+- **Justificación pedagógica:** Incluye una lista de bloqueo de metacaracteres clásicos (`;`, `&`, `|`, espacios) y una expresión regular IPv4 sin ancla de fin de cadena (`\z`), exigiendo analizar cómo se procesan saltos de línea codificados (`%0a`) y tabuladores (`%09`) en la URL.
+- **Mitigación:** Validar estrictamente con `filter_var($target, FILTER_VALIDATE_IP)` y evitar invocar `shell_exec()`.
+
+### Elemento #3 (2/2): Evaluación insegura de plantillas del lado del servidor (`8083/tcp`)
+- **Archivo IaC:** `docker/apps/ssti-recibos/app.py`
+- **CWE:** CWE-1336 (*Improper Neutralization of Special Elements Used in a Template Engine*) y CWE-94
+- **Justificación pedagógica:** Muestra cómo interpolar texto del usuario antes de llamar a `render_template_string()` en Flask/Jinja2 permite evaluar expresiones de plantilla y exponer variables internas de `config` (`RCR-AUDIT-03B-6102`).
+- **Mitigación:** Pasar el dato únicamente como argumento de contexto (`render_template_string(PLANTILLA, concepto=concepto)`) sin concatenarlo ni reemplazarlo en la cadena base.
+
+### Elemento #7 (1/2): Reutilización de credenciales de servicio y política débil (`22/tcp`)
+- **Archivo IaC:** `provision/linux/modules/07_auth.sh`
+- **CWE:** CWE-521 y CWE-256
+- **Justificación pedagógica:** Encadena la exposición de secretos en archivos de configuración de aplicación (`enlace_atm.ini`) con el acceso administrativo SSH del servidor subyacente.
+- **Mitigación:** Autenticación SSH exclusiva por llave pública, rotación de secretos mediante bóveda/variables de entorno y separación de cuentas por servicio.

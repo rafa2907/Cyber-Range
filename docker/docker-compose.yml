@@ -1,21 +1,35 @@
-# Servicios vulnerables en contenedores (se ejecutan dentro de linux-target: 192.168.56.10)
+# Servicios vulnerables en contenedores — Real Casa de Reserva (linux-target: 192.168.56.10)
 services:
-  # Ejemplo 1: Portal web de prueba (pueden reemplazarlo o agregar más servicios)
-  # Cada aplicación web o servicio vulnerable va aquí como un servicio separado.
+  # Portal principal de Real Casa de Reserva (Puerto 80)
   web-intranet:
-    image: nginx:alpine
-    container_name: cr-web-intranet
+    build: ./apps/web-intranet
+    container_name: rcr-web-intranet
     restart: unless-stopped
     ports:
       - "80:80"
-    # Pueden montar una carpeta local con su app PHP/Python/Node vulnerable:
-    # volumes:
-    #   - ./apps/web-intranet:/usr/share/nginx/html:ro
 
-  # Ejemplo 2 (descomentar cuando agreguen su app vulnerable, ej. DVWA o app propia):
-  # app-sqli:
-  #   image: vulnerables/web-dvwa
-  #   container_name: cr-app-sqli
-  #   restart: unless-stopped
-  #   ports:
-  #     - "8080:80"
+  # Elemento 3 (1/2): Inyección de comandos en Monitor ATM (Puerto 8081)
+  cmd-injection:
+    build: ./apps/cmd-injection
+    container_name: rcr-cmd-injection
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+
+  # Elemento 3 (2/2): Plantillas dinámicas Jinja2 en Emisión de Acuses (Puerto 8083)
+  ssti-recibos:
+    build: ./apps/ssti-recibos
+    container_name: rcr-ssti-recibos
+    restart: unless-stopped
+    ports:
+      - "8083:8080"
+
+  # ---------------------------------------------------------------------------
+  # Puertos reservados para los siguientes servicios Docker de rcr.intra:
+  # - 8082: Elemento 2 (Vulnerabilidades web: Banca en línea / sucursal - compañeros)
+  # - 8083: Elemento 3 (2/2 - Inyección de código adicional)
+  # - 8084: Elemento 4 (1/2 - Aplicación con CVE conocida)
+  # - 8085: Elemento 4 (2/2 - Aplicación con CVE conocida)
+  # - 8086: Elemento 12 (Aplicación vulnerable a DoS - compañeros)
+  # - 8087: Elemento 14 (Ingeniería social / portal falso de Token Bancario)
+  # ---------------------------------------------------------------------------

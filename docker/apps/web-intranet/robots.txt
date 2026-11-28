@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /conciliacion/
+Disallow: /respaldos/
+# Migrado al demonio de sincronizacion interna (rsync) y consola de enlace dedicada.

@@ -6,7 +6,8 @@ Vagrant.configure("2") do |config|
   # NODO 1: GNU/Linux (Ubuntu 22.04) - Aloja servicios Docker y vulns de SO
   # ---------------------------------------------------------------------------
   config.vm.define "linux-target" do |linux|
-    linux.vm.box = "ubuntu/jammy64"
+    # bento/ubuntu-22.04 incluye VirtualBox Guest Additions preinstaladas y es muy estable
+    linux.vm.box = "bento/ubuntu-22.04"
     linux.vm.hostname = "linux-target"
 
     # Red privada aislada entre nodos del cyber range
