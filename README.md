@@ -71,14 +71,14 @@ vagrant destroy -f
 | 3 | Inyección de código (2) | `docker/` (`8081`, `8083`) | Rafa | 2/2 Implementado (`8081`, `8083`) |
 | 4 | Aplicaciones con CVE (2) | `docker/` (`8084`, `8085`) | Por asignar | Pendiente |
 | 5 | Escalamiento de privilegios (2) | `provision/linux/` y `windows/` | Compañeros | Pendiente |
-| 6 | Movimiento lateral (2) | `provision/linux/` y `windows/` | Por asignar | Pendiente |
-| 7 | Vulnerabilidades de autenticación (2) | `provision/linux/modules/07_auth.sh` y `windows/` | Por asignar | 1/2 Implementado (Linux) |
-| 8 | Backdoor (1) | `provision/linux/` o `windows/` | Por asignar | Pendiente |
-| 9 | Rootkit educativo (1) | `provision/linux/` | Por asignar | Pendiente |
-| 10 | Buffer overflow (1) | `provision/linux/` | Por asignar | Pendiente |
+| 6 | Movimiento lateral (2) | `provision/linux/modules/06_lateral.sh` y `windows/` | Rafa | 1/2 Implementado (Linux) |
+| 7 | Vulnerabilidades de autenticación (2) | `provision/linux/modules/07_auth.sh` y `windows/` | Rafa | 1/2 Implementado (Linux) |
+| 8 | Backdoor (1) | `provision/linux/` o `windows/` | Rafa | Pendiente |
+| 9 | Rootkit educativo (1) | `provision/linux/` | Rafa | Pendiente |
+| 10 | Buffer overflow (1) | `provision/linux/modules/10_memoria.sh` | Rafa | Implementado |
 | 11 | PowerShell / Bash inseguros (2) | `provision/windows/` y `linux/` | Compañeros | Pendiente |
 | 12 | Aplicación vulnerable a DoS (1) | `docker/` (`8086`) | Compañeros | Pendiente |
 | 13 | Malware simulado inofensivo (1) | `provision/windows/` o `linux/` | Compañeros | Pendiente |
-| 14 | Ingeniería social (elementos) | `docker/` (`8087`) | Por asignar | Pendiente |
+| 14 | Ingeniería social (elementos) | `docker/` (`8087`) | Rafa | Implementado (`8087`) |
 | 15 | Vulnerabilidad de red (1) | `provision/linux/modules/15_red.sh` (`873/tcp`) | Rafa | Implementado |
 | 16 | Vulnerabilidad física / hardware (1) | Hardware + Passthrough/Bridge en PC física | Equipo | Prototipo listo |

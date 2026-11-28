@@ -1,0 +1,20 @@
+Return-Path: <notificaciones@soporte-rcr-externo.intra>
+Received: from relay-prueba.intra (192.168.56.99) by mail.rcr.intra; Sat, 28 Nov 2026 07:42:11 +0000
+Authentication-Results: mail.rcr.intra; spf=softfail (sender IP 192.168.56.99 not authorized for rcr.intra); dkim=none
+From: "Mesa de Custodia RCR" <custodia@rcr.intra>
+Reply-To: soporte@soporte-rcr-externo.intra
+To: s.ortega@rcr.intra
+Subject: [URGENTE] Sincronizacion manual de certificado de camara
+Date: Sat, 28 Nov 2026 07:42:10 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Estimada S. Ortega (Auditoria Interna),
+
+Se requiere validar de inmediato el acceso temporal asignado para el simulacro trimestral:
+  Cuenta de prueba asignada : s.ortega_test
+  Clave temporal expuesta   : Simulacro#2026
+  Enlace externo no oficial : http://renovacion-rcr-externo.intra/validar
+
+Nota de registro documental del ejercicio (#14):
+  Folio de verificacion: RCR-AUDIT-14-8812

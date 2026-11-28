@@ -24,6 +24,14 @@ services:
     ports:
       - "8083:8080"
 
+  # Elemento 14: Archivo de mensajería interna con cabeceras simuladas (Puerto 8087)
+  mensajeria-interna:
+    build: ./apps/mensajeria-interna
+    container_name: rcr-mensajeria-interna
+    restart: unless-stopped
+    ports:
+      - "8087:80"
+
   # ---------------------------------------------------------------------------
   # Puertos reservados para los siguientes servicios Docker de rcr.intra:
   # - 8082: Elemento 2 (Vulnerabilidades web: Banca en línea / sucursal - compañeros)

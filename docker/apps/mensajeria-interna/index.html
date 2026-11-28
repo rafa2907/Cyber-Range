@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RCR — Archivo de Mensajería Interna</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #ffffff; color: #0a0a0a; font-family: "Helvetica Neue", Helvetica, Inter, Arial, sans-serif; }
+    .topbar {
+      display: grid; grid-template-columns: 120px 1fr 180px;
+      border-bottom: 1px solid #0a0a0a; height: 52px;
+      font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    }
+    .topbar > div { display: flex; align-items: center; padding: 0 22px; }
+    .topbar .brand { font-weight: 700; border-right: 1px solid #0a0a0a; justify-content: center; }
+    .topbar .meta { border-left: 1px solid #0a0a0a; justify-content: center; color: #525252; }
+    .wrap { max-width: 900px; margin: 72px auto; padding: 0 28px; }
+    .kicker { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #737373; margin-bottom: 14px; }
+    h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 14px; }
+    p.lead { font-size: 14px; color: #525252; line-height: 1.6; margin-bottom: 40px; max-width: 600px; }
+    table { width: 100%; border-collapse: collapse; border-top: 1px solid #0a0a0a; font-size: 13.5px; }
+    th, td { text-align: left; padding: 16px 12px; border-bottom: 1px solid #e5e5e5; }
+    th { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #737373; font-weight: 600; }
+    a { color: #0a0a0a; text-decoration: none; border-bottom: 1px solid #a39374; padding-bottom: 2px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">RCR</div>
+    <div>Archivo de Mensajería y Cuarentena</div>
+    <div class="meta">Puerto 8087</div>
+  </header>
+  <main class="wrap">
+    <div class="kicker">Inspección de Cabeceras &middot; Concientización</div>
+    <h1>Registro de Correos Retenidos</h1>
+    <p class="lead">Repositorio interno de mensajes en revisión por discrepancias de remitente (SPF / Reply-To) y exposición accidental de datos operativos.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Destinatario</th>
+          <th>Asunto</th>
+          <th>Cabecera Cruda</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2026-11-28</td>
+          <td>s.ortega@rcr.intra</td>
+          <td>[URGENTE] Sincronizacion manual de certificado de camara</td>
+          <td><a href="/aviso_token_04.eml">Ver .EML</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

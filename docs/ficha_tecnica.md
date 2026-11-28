@@ -33,7 +33,7 @@
 | `8084/tcp` | Reservado: App con CVE conocida (1/2) | #4 CVE (1/2) | Pendiente |
 | `8085/tcp` | Reservado: App con CVE conocida (2/2) | #4 CVE (2/2) | Pendiente |
 | `8086/tcp` | Reservado: App vulnerable a DoS (compañeros) | #12 DoS | Pendiente |
-| `8087/tcp` | Reservado: Portal interno simulado | #14 Ingeniería social | Pendiente |
+| `8087/tcp` | `rcr-mensajeria-interna` (Inspección `.eml` simulado) | #14 Ingeniería social | Implementado |
 
 ### Nodo 2: `windows-target` (`192.168.56.20` / `boveda-win.rcr.intra`)
 - **Sistema Operativo:** Windows Server 2022 (`StefanScherer/windows_2022`)
@@ -86,3 +86,21 @@
 - **CWE:** CWE-521 y CWE-256
 - **Justificación pedagógica:** Encadena la exposición de secretos en archivos de configuración de aplicación (`enlace_atm.ini`) con el acceso administrativo SSH del servidor subyacente.
 - **Mitigación:** Autenticación SSH exclusiva por llave pública, rotación de secretos mediante bóveda/variables de entorno y separación de cuentas por servicio.
+
+### Elemento #6 (1/2): Movimiento lateral mediante llave SSH con permisos excesivos
+- **Archivo IaC:** `provision/linux/modules/06_lateral.sh`
+- **CWE:** CWE-732 (*Incorrect Permission Assignment for Critical Resource*)
+- **Justificación pedagógica:** Desde la sesión de `svc_enlace`, la enumeración de `/opt/respaldos_red` permite localizar una llave SSH legible (`644`), copiarla ajustando permisos (`600`) y pivotar hacia `m.velazquez` (`RCR-AUDIT-06A-5521`).
+- **Mitigación:** Restringir permisos de llaves privadas (`600`), eliminar copias en directorios compartidos y auditar `authorized_keys`.
+
+### Elemento #10: Desbordamiento controlado de arreglo en pila (`CWE-120`)
+- **Archivo IaC:** `provision/linux/modules/10_memoria.sh` (`/opt/rcr_bin/validador_lote`)
+- **CWE:** CWE-120 (*Buffer Copy without Checking Size of Input*)
+- **Justificación pedagógica:** Programa didáctico en C donde un arreglo de 16 caracteres contiguo al campo `sello` en la misma estructura demuestra de forma segura cómo `strcpy()` sobrescribe memoria adyacente al colocar 16 caracteres seguidos de `RCR1` (`RCR-AUDIT-10-3309`).
+- **Mitigación:** Sustituir `strcpy()` por `snprintf()` validando longitud máxima y compilar con `-fstack-protector-strong`.
+
+### Elemento #14: Análisis documental de correo retenido y exposición simulada (`8087/tcp`)
+- **Archivo IaC:** `docker/apps/mensajeria-interna/` (`aviso_token_04.eml`)
+- **CWE:** CWE-290 (*Authentication Bypass by Spoofing*) y CWE-200
+- **Justificación pedagógica:** Permite inspeccionar cabeceras reales de un mensaje retenido (`SPF: softfail`, `Reply-To` discrepante hacia dominio externo simulado y credencial temporal expuesta en texto claro, folio `RCR-AUDIT-14-8812`).
+- **Mitigación:** Configurar políticas `SPF -all`, `DKIM` y `DMARC` en modo `reject`, además de programas periódicos de concientización interna.
