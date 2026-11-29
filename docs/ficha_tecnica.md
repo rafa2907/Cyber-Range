@@ -116,3 +116,12 @@
   3. Inundación: 10 peticiones concurrentes con `folios=1500` dejan el portal sin responder (~1 min).
 - **Mitigación:** Servir con múltiples hilos/workers, validar y limitar `folios` (rechazar fuera de rango con 400), fijar timeout por petición y aplicar rate limiting más límites de CPU/memoria del contenedor.
 - **Ficha completa (Google Doc):** https://docs.google.com/document/d/1uqpFiDojlrH7bessYe7tgBC4681HpSDwPx-ShGh1lq4/edit
+
+
+### Elemento #13: Malware simulado inofensivo (troyano/ransomware bancario, sin propagación)
+- **Archivo IaC:** `provision/linux/modules/13_malware_sim.sh` (+ payload en `provision/linux/modules/assets/`)
+- **Técnicas (MITRE ATT&CK):** T1053.003 (persistencia vía cron), T1564.001 (archivos ocultos), T1071 (C2 / beacon simulado)
+- **Justificación pedagógica:** Ejemplar que imita un troyano bancario con gesto tipo ransomware: muestra un "atraco" gráfico (`atraco_rcr.html`) donde el saldo pasa de la bóveda al atacante, y deja rastros. No cifra, no borra, no exfiltra, no usa red real y no se propaga; todo es reversible.
+- **IOCs:** directorio `/opt/rcr_muestra/`; ejemplar `atraco_rcr.sh` (SHA-256 `9a49eb2335ae4c01b8d4b7c0606545ebdd1fe668c46c3ff2aa4f4622ddea9625`); marca oculta `.rcr_infectado`; persistencia `/etc/cron.d/rcr_simulacion`; firmas en `/var/log/rcr_muestra.log`.
+- **Detección:** `ls -la /opt/rcr_muestra`; `cat /etc/cron.d/rcr_simulacion`; `grep rcr-muestra /var/log/rcr_muestra.log`; `sha256sum /opt/rcr_muestra/atraco_rcr.sh`.
+- **Mitigación / reseteo:** `rm -rf /opt/rcr_muestra /etc/cron.d/rcr_simulacion`; en el laboratorio, reconstruir el nodo con Vagrant restablece el estado limpio.
