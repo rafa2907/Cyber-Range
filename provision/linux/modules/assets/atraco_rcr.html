@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>RCR-HEIST - Simulacion inofensiva</title>
+<style>
+  :root{--morado:#7B1FA2;--verde:#34C746;--fondo:#1a1026;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--fondo);color:#f4f1fb;overflow-x:hidden}
+  .banner{background:var(--verde);text-align:center;padding:12px;font-weight:bold;letter-spacing:.5px}
+  .escena{position:relative;display:flex;justify-content:space-between;align-items:center;
+          max-width:900px;margin:0 auto;height:60vh;min-height:320px;padding:0 5vw}
+  .caja{width:240px;background:#2a1a3e;border:2px solid var(--morado);border-radius:16px;
+        padding:22px;text-align:center;box-shadow:0 10px 34px rgba(123,31,154,.45)}
+  .caja .icono{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto}
+  .caja h2{margin:10px 0 0;color:#CE93D8;font-size:20px}
+  .saldo{font-size:30px;font-weight:bold;margin-top:8px}
+  .boveda .saldo{color:#ff6e8a}
+  .atacante .saldo{color:#69f0ae}
+  .billete{position:absolute;top:50%;left:260px;transform:translateY(-50%);
+           animation:volar 2.4s linear infinite}
+  .billete img{width:64px;height:auto;display:block}
+  .b2{animation-delay:.8s}
+  .b3{animation-delay:1.6s}
+  @keyframes volar{
+    0%{left:260px;opacity:0;transform:translateY(-50%) scale(.6) rotate(0)}
+    15%{opacity:1}
+    85%{opacity:1}
+    100%{left:calc(100% - 300px);opacity:0;transform:translateY(-90px) scale(1.1) rotate(380deg)}
+  }
+  .nota{text-align:center;color:#b39ddb;padding:16px;font-size:14px;max-width:760px;margin:0 auto}
+  .sim{display:inline-block;margin-top:6px;background:var(--morado);color:#fff;
+       padding:3px 10px;border-radius:20px;font-size:12px}
+</style>
+</head>
+<body>
+  <div class="banner">RCR-HEIST - SIMULACION INOFENSIVA - Elemento 13 - ningun dato real afectado</div>
+  <div class="escena">
+    <div class="caja boveda">
+      <img class="icono" src="banco.jpg" alt="Boveda"><h2>Boveda RCR</h2>
+      <div class="saldo" id="boveda">$1,000,000</div>
+    </div>
+    <div class="billete"><img src="billete.jpg" alt="billete"></div>
+    <div class="billete b2"><img src="billete.jpg" alt="billete"></div>
+    <div class="billete b3"><img src="billete.jpg" alt="billete"></div>
+    <div class="caja atacante">
+      <img class="icono" src="atacante.jpg" alt="Hacker"><h2>Hacker</h2>
+      <div class="saldo" id="atacante">$0</div>
+    </div>
+  </div>
+  <div class="nota">
+    Transferencia fraudulenta simulada. No cifra, no borra, no roba nada real, no se conecta a internet y no se propaga.
+    <br><span class="sim">malware simulado - solo deja rastros para deteccion</span>
+  </div>
+<script>
+  let boveda=1000000, atacante=0;
+  const fb=document.getElementById('boveda'), fa=document.getElementById('atacante');
+  const fmt=n=>'$'+n.toLocaleString('en-US');
+  const t=setInterval(()=>{
+    if(boveda<=0){fb.textContent='$0';clearInterval(t);return;}
+    boveda-=20000; atacante+=20000;
+    fb.textContent=fmt(boveda); fa.textContent=fmt(atacante);
+  },280);
+</script>
+</body>
+</html>
