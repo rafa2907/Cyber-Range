@@ -41,3 +41,11 @@ services:
   # - 8086: Elemento 12 (Aplicación vulnerable a DoS - compañeros)
   # - 8087: Elemento 14 (Ingeniería social / portal falso de Token Bancario)
   # ---------------------------------------------------------------------------
+
+  # Elemento 12: Aplicacion vulnerable a DoS - Generador de reportes (Puerto 8086)
+  dos-reportes:
+    build: ./apps/dos-reportes
+    container_name: rcr-dos-reportes
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
