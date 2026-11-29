@@ -34,6 +34,7 @@
 | `8085/tcp` | Reservado: App con CVE conocida (2/2) | #4 CVE (2/2) | Pendiente |
 | `8086/tcp` | `rcr-dos-reportes` (Generador de reportes — DoS por carga) | #12 DoS | Implementado |
 | `8087/tcp` | `rcr-mensajeria-interna` (Inspección `.eml` simulado) | #14 Ingeniería social | Implementado |
+| `8088/tcp` | `rcr-dos-banca` (Banca en línea — DoS visual) | #12 DoS (versión visual) | Implementado |
 
 ### Nodo 2: `windows-target` (`192.168.56.20` / `boveda-win.rcr.intra`)
 - **Sistema Operativo:** Windows Server 2022 (`StefanScherer/windows_2022`)
@@ -106,7 +107,7 @@
 - **Mitigación:** Configurar políticas `SPF -all`, `DKIM` y `DMARC` en modo `reject`, además de programas periódicos de concientización interna.
 
 ### Elemento #12: Aplicación vulnerable a DoS por consumo incontrolado de recursos (`8086/tcp`)
-- **Archivo IaC:** `docker/apps/dos-reportes/` (`app.py`, `Dockerfile`)
+- **Archivo IaC:** `docker/apps/dos-reportes/` (versión simple, `8086/estado /reporte`) y `docker/apps/dos-banca/` (versión visual "Banca en línea", `8088`, endpoint `/estado_cuenta?meses=N`)
 - **CWE:** CWE-400 (*Uncontrolled Resource Consumption*), CWE-770 (*Allocation of Resources Without Limits*) y CWE-834 (*Excessive Iteration*)
 - **Justificación pedagógica:** Servicio HTTP de un solo hilo cuyo endpoint `/reporte?folios=N` ejecuta trabajo proporcional a `N` sin validación ni timeout; una sola petición con `N` grande, o varias concurrentes, niegan el servicio a usuarios legítimos (línea base ~0.009 s frente a ~5 s bajo ataque).
 - **Verificación de laboratorio:**
