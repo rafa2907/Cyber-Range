@@ -107,7 +107,7 @@
 - **Mitigación:** Configurar políticas `SPF -all`, `DKIM` y `DMARC` en modo `reject`, además de programas periódicos de concientización interna.
 
 ### Elemento #12: Aplicación vulnerable a DoS por consumo incontrolado de recursos (`8086/tcp`)
-- **Archivo IaC:** `docker/apps/dos-reportes/` (versión simple, `8086/estado /reporte`) y `docker/apps/dos-banca/` (versión visual "Banca en línea", `8088`, endpoint `/estado_cuenta?meses=N`)
+- **Archivo IaC:** `docker/apps/dos-reportes/` (versión simple, `8086`, endpoint `/reporte?folios=N`) y `docker/apps/dos-banca/` (versión visual "Banca en línea", `8088`, endpoint `/estado_cuenta?meses=N`)
 - **CWE:** CWE-400 (*Uncontrolled Resource Consumption*), CWE-770 (*Allocation of Resources Without Limits*) y CWE-834 (*Excessive Iteration*)
 - **Justificación pedagógica:** Servicio HTTP de un solo hilo cuyo endpoint `/reporte?folios=N` ejecuta trabajo proporcional a `N` sin validación ni timeout; una sola petición con `N` grande, o varias concurrentes, niegan el servicio a usuarios legítimos (línea base ~0.009 s frente a ~5 s bajo ataque).
 - **Verificación de laboratorio:**
