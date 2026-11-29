@@ -32,7 +32,7 @@
 | `8083/tcp` | `rcr-ssti-recibos` (Previsualizador Jinja2 — CWE-1336) | #3 Inyección de código (2/2) | Implementado |
 | `8084/tcp` | Reservado: App con CVE conocida (1/2) | #4 CVE (1/2) | Pendiente |
 | `8085/tcp` | Reservado: App con CVE conocida (2/2) | #4 CVE (2/2) | Pendiente |
-| `8086/tcp` | Reservado: App vulnerable a DoS (compañeros) | #12 DoS | Pendiente |
+| `8086/tcp` | `rcr-dos-reportes` (Generador de reportes — DoS por carga) | #12 DoS | Implementado |
 | `8087/tcp` | `rcr-mensajeria-interna` (Inspección `.eml` simulado) | #14 Ingeniería social | Implementado |
 
 ### Nodo 2: `windows-target` (`192.168.56.20` / `boveda-win.rcr.intra`)
@@ -104,3 +104,14 @@
 - **CWE:** CWE-290 (*Authentication Bypass by Spoofing*) y CWE-200
 - **Justificación pedagógica:** Permite inspeccionar cabeceras reales de un mensaje retenido (`SPF: softfail`, `Reply-To` discrepante hacia dominio externo simulado y credencial temporal expuesta en texto claro, folio `RCR-AUDIT-14-8812`).
 - **Mitigación:** Configurar políticas `SPF -all`, `DKIM` y `DMARC` en modo `reject`, además de programas periódicos de concientización interna.
+
+### Elemento #12: Aplicación vulnerable a DoS por consumo incontrolado de recursos (`8086/tcp`)
+- **Archivo IaC:** `docker/apps/dos-reportes/` (`app.py`, `Dockerfile`)
+- **CWE:** CWE-400 (*Uncontrolled Resource Consumption*), CWE-770 (*Allocation of Resources Without Limits*) y CWE-834 (*Excessive Iteration*)
+- **Justificación pedagógica:** Servicio HTTP de un solo hilo cuyo endpoint `/reporte?folios=N` ejecuta trabajo proporcional a `N` sin validación ni timeout; una sola petición con `N` grande, o varias concurrentes, niegan el servicio a usuarios legítimos (línea base ~0.009 s frente a ~5 s bajo ataque).
+- **Verificación de laboratorio:**
+  1. Línea base: `curl http://192.168.56.10:8086/reporte?folios=5` responde al instante.
+  2. Amplificación: `curl "http://192.168.56.10:8086/reporte?folios=1500" &` y luego `time curl http://192.168.56.10:8086/` tarda varios segundos.
+  3. Inundación: 10 peticiones concurrentes con `folios=1500` dejan el portal sin responder (~1 min).
+- **Mitigación:** Servir con múltiples hilos/workers, validar y limitar `folios` (rechazar fuera de rango con 400), fijar timeout por petición y aplicar rate limiting más límites de CPU/memoria del contenedor.
+- **Ficha completa (Google Doc):** https://docs.google.com/document/d/1uqpFiDojlrH7bessYe7tgBC4681HpSDwPx-ShGh1lq4/edit
