@@ -49,3 +49,11 @@ services:
     restart: unless-stopped
     ports:
       - "8086:8086"
+
+  # Elemento 12 (version vistosa): Banca en linea RCR vulnerable a DoS (Puerto 8088)
+  dos-banca:
+    build: ./apps/dos-banca
+    container_name: rcr-dos-banca
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
