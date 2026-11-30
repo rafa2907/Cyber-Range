@@ -14,3 +14,23 @@ Write-Host "[+] Iniciando configuración de windows-target..."
 # ---------------------------------------------------------------------------
 
 Write-Host "[+] Aprovisionamiento de windows-target completado."
+
+#elemento 5- Escalamiento de Privilegios
+#uso de vulnerabilidad de always install elevated
+Write-Host "[*] Creando elemento 5"
+$regPathHKLM = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer"
+$regPathHKCU = "HKCU:\SOFTWARE\Policies\Microsoft\Windows\Installer"
+
+# 1. Rama de maquina (HKLM)
+if (-not (Test-Path $regPathHKLM)) {
+    New-Item -Path $regPathHKLM -Force | Out-Null
+}
+New-ItemProperty -Path $regPathHKLM -Name "AlwaysInstallElevated" -Value 1 -PropertyType DWord -Force | Out-Null
+
+# 2. Rama de usuario actual (HKCU)
+if (-not (Test-Path $regPathHKCU)) {
+    New-Item -Path $regPathHKCU -Force | Out-Null
+}
+New-ItemProperty -Path $regPathHKCU -Name "AlwaysInstallElevated" -Value 1 -PropertyType DWord -Force | Out-Null
+
+Write-Host "[*] Creado Exitosamente"
