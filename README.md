@@ -70,7 +70,7 @@ vagrant destroy -f
 | 2 | Vulnerabilidades web (2) | `docker/` (`8082`) | Compañeros | Pendiente |
 | 3 | Inyección de código (2) | `docker/` (`8081`, `8083`) | Rafa | 2/2 Implementado (`8081`, `8083`) |
 | 4 | Aplicaciones con CVE (2) | `docker/` (`8084`, `8085`) | Por asignar | Pendiente |
-| 5 | Escalamiento de privilegios (2) | `provision/linux/` y `windows/` | Compañeros | Pendiente |
+| 5 | Escalamiento de privilegios (2) | `provision/linux/` y `windows/` | Compañeros | 2/2 completado |
 | 6 | Movimiento lateral (2) | `provision/linux/modules/06_lateral.sh` y `windows/` | Rafa | 1/2 Implementado (Linux) |
 | 7 | Vulnerabilidades de autenticación (2) | `provision/linux/modules/07_auth.sh` y `windows/` | Rafa | 1/2 Implementado (Linux) |
 | 8 | Backdoor (1) | `provision/linux/` o `windows/` | Rafa | Pendiente |
