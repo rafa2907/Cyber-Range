@@ -1,10 +1,15 @@
+# Elemento 11 - Configuracion y script de PowerShell inseguros
 Set-ExecutionPolicy Unrestricted -Scope LocalMachine -Force
-New-Item -Path "C:\LabScripts" -ItemType Directory -Force
-Set-Content -Path "C:\LabScripts\backup_prueba.ps1" -Value '# PRUEBA LAB - NO USAR EN PROD: TokenPrueba=LabPass123'
-# elemento 11 - Script de PowerShell inseguro
-# permisos debiles
-Write-Host "[*] Creando elemento 11 (PowerShell inseguro)"
-Set-ExecutionPolicy Unrestricted -Scope LocalMachine -Force
-New-Item -Path "C:\LabScripts" -ItemType Directory -Force
-Set-Content -Path "C:\LabScripts\backup_prueba.ps1" -Value '# PRUEBA LAB - NO USAR EN PROD: TokenPrueba=LabPass123'
-Write-Host "[*] Elemento 11 creado exitosamente"
+New-Item -Path "C:\AdminTools" -ItemType Directory -Force | Out-Null
+
+$scriptContent = @'
+# Sync-Respaldos.ps1 - Script temporal de soporte (Lorena M.)
+# Se dejo ExecutionPolicy Unrestricted para correr sin firmar en tarea programada
+$ServidorDestino = "\\192.168.56.20\Respaldos$"
+$UsuarioServicio = "VERACORP\svc_respaldos"
+$ClaveTemporal   = "V3r4c0rp#2026!" # Quitar antes de pasar a produccion
+
+Write-Output "Conectando a $ServidorDestino como $UsuarioServicio..."
+'@
+
+Set-Content -Path "C:\AdminTools\Sync-Respaldos.ps1" -Value $scriptContent -Encoding UTF8
