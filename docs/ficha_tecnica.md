@@ -30,8 +30,8 @@
 | `8081/tcp` | `rcr-cmd-injection` (Diagnóstico ICMP con filtro parcial) | #3 Inyección de código (1/2) | Implementado |
 | `8082/tcp` | Reservado: Vulnerabilidades web (compañeros) | #2 Web (2) | Pendiente |
 | `8083/tcp` | `rcr-ssti-recibos` (Previsualizador Jinja2 — CWE-1336) | #3 Inyección de código (2/2) | Implementado |
-| `8084/tcp` | Reservado: App con CVE conocida (1/2) | #4 CVE (1/2) | Pendiente |
-| `8085/tcp` | Reservado: App con CVE conocida (2/2) | #4 CVE (2/2) | Pendiente |
+| `8084/tcp` | `rcr-apache-legacy` (`httpd:2.4.49`, CVE-2021-41773) | #4 CVE (1/2) | Implementado |
+| `8085/tcp` | `rcr-grafana-legacy` (`grafana:8.2.6`, CVE-2021-43798) | #4 CVE (2/2) | Implementado |
 | `8086/tcp` | `rcr-dos-reportes` (Generador de reportes — DoS por carga) | #12 DoS | Implementado |
 | `8087/tcp` | `rcr-mensajeria-interna` (Inspección `.eml` simulado) | #14 Ingeniería social | Implementado |
 | `8088/tcp` | `rcr-dos-banca` (Banca en línea — DoS visual) | #12 DoS (versión visual) | Implementado |
@@ -105,6 +105,28 @@
 - **CWE:** CWE-290 (*Authentication Bypass by Spoofing*) y CWE-200
 - **Justificación pedagógica:** Permite inspeccionar cabeceras reales de un mensaje retenido (`SPF: softfail`, `Reply-To` discrepante hacia dominio externo simulado y credencial temporal expuesta en texto claro, folio `RCR-AUDIT-14-8812`).
 - **Mitigación:** Configurar políticas `SPF -all`, `DKIM` y `DMARC` en modo `reject`, además de programas periódicos de concientización interna.
+
+### Elemento #8: Servicio persistente documentado y detectable (`4444/tcp`)
+- **Archivo IaC:** `provision/linux/modules/08_persistencia.sh` (`/etc/systemd/system/rcr-audit-sync.service`)
+- **Justificación pedagógica:** Servicio `systemd` controlado que escucha en el puerto `4444/tcp` y responde únicamente con un banner de auditoría (`RCR-AUDIT-08-2190`). Es completamente detectable con `ss -tulpn` y `systemctl status rcr-audit-sync`.
+- **Mitigación:** Auditar periódicamente unidades `systemd` activas y puertos en escucha no autorizados.
+
+### Elemento #9: Demostración educativa controlada de ocultamiento (`LD_PRELOAD`)
+- **Archivo IaC:** `provision/linux/modules/09_ocultamiento_edu.sh` (`/opt/rcr_edu/control_demo.sh`)
+- **Justificación pedagógica:** Librería compartida inofensiva en espacio de usuario que oculta únicamente el archivo de prueba `rcr_oculto_demo.txt` al activarse con permisos de docente (`sudo /opt/rcr_edu/control_demo.sh activar`). Se detecta inspeccionando `/etc/ld.so.preload` o `ldd /bin/ls` (`RCR-AUDIT-09-5104`).
+- **Mitigación:** Monitorear `/etc/ld.so.preload`, verificar integridad de binarios del sistema y restringir privilegios `root`.
+
+### Elemento #4 (1/2 y 2/2): Aplicaciones con CVE documentada (`8084/tcp` y `8085/tcp`)
+- **Archivo IaC:** `docker/docker-compose.yml` (`httpd:2.4.49` y `grafana/grafana:8.2.6`)
+- **Referencias NVD/CVSS:**
+  - `CVE-2021-41773` (Apache HTTP Server `2.4.49`, `CWE-22`, CVSS v3.1: `7.5 HIGH`) — Mitigación: actualizar a Apache `>= 2.4.51` y restringir `<Directory />`.
+  - `CVE-2021-43798` (Grafana `8.2.6`, `CWE-22`, CVSS v3.1: `7.5 HIGH`) — Mitigación: actualizar a Grafana `>= 8.3.1` y aislar paneles de monitoreo en red administrativa.
+
+### Elementos #6 (2/2) y #7 (2/2) en Windows (`192.168.56.20`)
+- **Archivo IaC:** `provision/windows/setup.ps1`
+- **CWE:** CWE-284 (*Improper Access Control* en SMB) y CWE-521 / Reutilización de credenciales (`s.ortega_test` proveniente del correo interno `#14`).
+- **Verificación de laboratorio:** Desde Linux o el host, listar y acceder al recurso compartido `\\192.168.56.20\Conciliacion` con `smbclient` usando `s.ortega_test` (`Simulacro#2026`) y leer `cierre_contable.txt` (`RCR-AUDIT-06B-7740`).
+- **Mitigación:** Deshabilitar acceso `Everyone` en recursos SMB, aplicar principio de mínimo privilegio por grupo y rotar cuentas de simulacro.
 
 ### Elemento #12: Aplicación vulnerable a DoS por consumo incontrolado de recursos (`8086/tcp`)
 - **Archivo IaC:** `docker/apps/dos-reportes/` (versión simple, `8086`, endpoint `/reporte?folios=N`) y `docker/apps/dos-banca/` (versión visual "Banca en línea", `8088`, endpoint `/estado_cuenta?meses=N`)

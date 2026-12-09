@@ -57,3 +57,21 @@ services:
     restart: unless-stopped
     ports:
       - "8088:8088"
+
+
+
+  # Elemento 4 (1/2): Apache HTTP Server 2.4.49 (Puerto 8084)
+  apache-legacy:
+    image: httpd:2.4.49
+    container_name: rcr-apache-legacy
+    restart: unless-stopped
+    ports:
+      - "8084:80"
+
+  # Elemento 4 (2/2): Grafana 8.2.6 (Puerto 8085)
+  grafana-legacy:
+    image: grafana/grafana:8.2.6
+    container_name: rcr-grafana-legacy
+    restart: unless-stopped
+    ports:
+      - "8085:3000"

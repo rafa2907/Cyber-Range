@@ -34,3 +34,40 @@ if (-not (Test-Path $regPathHKCU)) {
 New-ItemProperty -Path $regPathHKCU -Name "AlwaysInstallElevated" -Value 1 -PropertyType DWord -Force | Out-Null
 
 Write-Host "[*] Creado Exitosamente"
+
+# ---------------------------------------------------------------------------
+# Elemento 7 (2/2): Cuentas locales de laboratorio en Windows (s.ortega_test)
+# ---------------------------------------------------------------------------
+Write-Host "[*] Configurando cuentas de laboratorio (Elemento 7 - Windows)..."
+$passOrtega = ConvertTo-SecureString "Simulacro#2026" -AsPlainText -Force
+if (-not (Get-LocalUser -Name "s.ortega_test" -ErrorAction SilentlyContinue)) {
+    New-LocalUser -Name "s.ortega_test" -Password $passOrtega -FullName "S. Ortega (Auditoria)" -PasswordNeverExpires | Out-Null
+} else {
+    Set-LocalUser -Name "s.ortega_test" -Password $passOrtega
+}
+Add-LocalGroupMember -Group "Users" -Member "s.ortega_test" -ErrorAction SilentlyContinue
+
+# ---------------------------------------------------------------------------
+# Elemento 6 (2/2): Recurso compartido SMB para acceso desde red privada
+# ---------------------------------------------------------------------------
+Write-Host "[*] Configurando recurso compartido SMB Conciliacion (Elemento 6 - Windows)..."
+$sharePath = "C:\Conciliacion"
+if (-not (Test-Path $sharePath)) {
+    New-Item -Path $sharePath -ItemType Directory -Force | Out-Null
+}
+
+@"
+REAL CASA DE RESERVA - NODO CONTABLE WINDOWS (192.168.56.20)
+------------------------------------------------------------
+Recurso compartido: \\192.168.56.20\Conciliacion
+Cuenta autorizada : s.ortega_test (origen: correo interno #14)
+Codigo de verificacion lateral (Windows): RCR-AUDIT-06B-7740
+"@ | Out-File -FilePath "$sharePath\cierre_contable.txt" -Encoding UTF8 -Force
+
+if (-not (Get-SmbShare -Name "Conciliacion" -ErrorAction SilentlyContinue)) {
+    New-SmbShare -Name "Conciliacion" -Path $sharePath -FullAccess "Everyone" | Out-Null
+}
+
+# Permitir SMB (445/tcp) en red privada del laboratorio
+Enable-NetFirewallRule -DisplayGroup "File and Printer Sharing" -ErrorAction SilentlyContinue
+Write-Host "[+] Elementos 6 y 7 (Windows) configurados correctamente."
