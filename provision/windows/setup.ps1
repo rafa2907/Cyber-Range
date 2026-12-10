@@ -71,3 +71,12 @@ if (-not (Get-SmbShare -Name "Conciliacion" -ErrorAction SilentlyContinue)) {
 # Permitir SMB (445/tcp) en red privada del laboratorio
 Enable-NetFirewallRule -DisplayGroup "File and Printer Sharing" -ErrorAction SilentlyContinue
 Write-Host "[+] Elementos 6 y 7 (Windows) configurados correctamente."
+
+# ---------------------------------------------------------------------------
+# Elemento 11 (Windows): Politica de ejecucion y script PowerShell inseguro
+# ---------------------------------------------------------------------------
+$ps11Script = Join-Path $PSScriptRoot "11_powershell_inseguro.ps1"
+if (Test-Path $ps11Script) {
+Write-Host "[*] Aplicando Elemento 11 (PowerShell inseguro)..."
+& $ps11Script
+}
