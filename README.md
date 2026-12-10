@@ -66,19 +66,26 @@ vagrant destroy -f
 
 | # | Categoría | Dónde va / Puerto | Responsable | Estado |
 |---|---|---|---|---|
-| 1 | Datos para OSINT interno | `docker/` / `provision/linux/` | Compañeros | Pendiente |
-| 2 | Vulnerabilidades web (2) | `docker/` (`8082`) | Compañeros | Pendiente |
+| 1 | Datos para OSINT interno | `provision/linux/modules/01_osint_interno.sh` | Compañeros | Implementado |
+| 2 | Vulnerabilidades web (2) | `provision/linux/modules/web.sh` (`8082`) | Compañeros | 1/2 Implementado (falta 2ª web) |
 | 3 | Inyección de código (2) | `docker/` (`8081`, `8083`) | Rafa | 2/2 Implementado (`8081`, `8083`) |
-| 4 | Aplicaciones con CVE (2) | `docker/` (`8084`, `8085`) | Por asignar | Pendiente |
-| 5 | Escalamiento de privilegios (2) | `provision/linux/` y `windows/` | Compañeros | 2/2 completado |
-| 6 | Movimiento lateral (2) | `provision/linux/modules/06_lateral.sh` y `windows/` | Rafa | 1/2 Implementado (Linux) |
-| 7 | Vulnerabilidades de autenticación (2) | `provision/linux/modules/07_auth.sh` y `windows/` | Rafa | 1/2 Implementado (Linux) |
-| 8 | Backdoor (1) | `provision/linux/` o `windows/` | Rafa | Pendiente |
-| 9 | Rootkit educativo (1) | `provision/linux/` | Rafa | Pendiente |
+| 4 | Aplicaciones con CVE (2) | `docker/` (`8084`, `8085`) | Por asignar | Implementado (`8084`, `8085`) |
+| 5 | Escalamiento de privilegios (2) | `provision/linux/modules/05_escPriv.sh` y `windows/setup.ps1` | Compañeros | 2/2 Implementado (cron Linux + AlwaysInstallElevated Win) |
+| 6 | Movimiento lateral (2) | `provision/linux/modules/06_lateral.sh` y `windows/setup.ps1` | Rafa | 2/2 Implementado (SSH Linux + SMB Win) |
+| 7 | Vulnerabilidades de autenticación (2) | `provision/linux/modules/07_auth.sh` y `windows/setup.ps1` | Rafa | 2/2 Implementado (Linux + `s.ortega_test` Win) |
+| 8 | Backdoor (1) | `provision/linux/modules/08_persistencia.sh` (`4444/tcp`) | Rafa | Implementado |
+| 9 | Rootkit educativo (1) | `provision/linux/modules/09_ocultamiento_edu.sh` (LD_PRELOAD) | Rafa | Implementado |
 | 10 | Buffer overflow (1) | `provision/linux/modules/10_memoria.sh` | Rafa | Implementado |
-| 11 | PowerShell / Bash inseguros (2) | `provision/windows/` y `linux/` | Compañeros | Pendiente |
-| 12 | Aplicación vulnerable a DoS (1) | `docker/` (`8086`) | Compañeros | Pendiente |
-| 13 | Malware simulado inofensivo (1) | `provision/windows/` o `linux/` | Compañeros | Pendiente |
+| 11 | PowerShell / Bash inseguros (2) | `provision/linux/modules/11_bash_inseguro.sh` y `windows/11_powershell_inseguro.ps1` | Compañeros | Implementado ⚠️ (ver problemas conocidos) |
+| 12 | Aplicación vulnerable a DoS (1) | `docker/` (`8086`, `8088`) | Compañeros | Implementado (`8086`, `8088`) |
+| 13 | Malware simulado inofensivo (1) | `provision/linux/modules/13_malware_sim.sh` | Compañeros | Implementado (EICAR + atraco) |
 | 14 | Ingeniería social (elementos) | `docker/` (`8087`) | Rafa | Implementado (`8087`) |
 | 15 | Vulnerabilidad de red (1) | `provision/linux/modules/15_red.sh` (`873/tcp`) | Rafa | Implementado |
-| 16 | Vulnerabilidad física / hardware (1) | Hardware + Passthrough/Bridge en PC física | Equipo | Prototipo listo |
+| 16 | Vulnerabilidad física / hardware (1) | PicoSwiss (BadUSB) + estación física | Equipo | Implementado (ficha en reporte) |
+
+### Problemas conocidos (pendientes de corregir en el código)
+
+- **Conflicto en el puerto 80:** `provision/linux/modules/web.sh` instala Apache escuchando en `80/tcp`, lo que choca con el contenedor `rcr-web-intranet` (`80:80`) al levantar `docker compose`.
+- **Elemento #11 (Windows):** `setup.ps1` invoca `11_powershell_inseguro.ps1` vía `$PSScriptRoot`, ruta que no existe cuando Vagrant copia el script; usar `C:\vagrant\provision\windows\...`.
+- **Elemento #4 (Apache):** la imagen `httpd:2.4.49` tal cual no es explotable (trae `Require all denied` y sin `mod_cgi`); requiere ajustar `httpd.conf` para reproducir CVE-2021-41773.
+- **Elemento #2 (web):** sólo hay 1 de las 2 vulnerabilidades web requeridas.
