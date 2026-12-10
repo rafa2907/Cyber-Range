@@ -67,7 +67,7 @@ vagrant destroy -f
 | # | Categoría | Dónde va / Puerto | Responsable | Estado |
 |---|---|---|---|---|
 | 1 | Datos para OSINT interno | `provision/linux/modules/01_osint_interno.sh` | Compañeros | Implementado |
-| 2 | Vulnerabilidades web (2) | `provision/linux/modules/web.sh` (`8082`) | Compañeros | 1/2 Implementado (falta 2ª web) |
+| 2 | Vulnerabilidades web (2) | `provision/linux/modules/web.sh` (`8082`) | Compañeros | 1/2 Implementado |
 | 3 | Inyección de código (2) | `docker/` (`8081`, `8083`) | Rafa | 2/2 Implementado (`8081`, `8083`) |
 | 4 | Aplicaciones con CVE (2) | `docker/` (`8084`, `8085`) | Por asignar | Implementado (`8084`, `8085`) |
 | 5 | Escalamiento de privilegios (2) | `provision/linux/modules/05_escPriv.sh` y `windows/setup.ps1` | Compañeros | 2/2 Implementado (cron Linux + AlwaysInstallElevated Win) |
@@ -76,7 +76,7 @@ vagrant destroy -f
 | 8 | Backdoor (1) | `provision/linux/modules/08_persistencia.sh` (`4444/tcp`) | Rafa | Implementado |
 | 9 | Rootkit educativo (1) | `provision/linux/modules/09_ocultamiento_edu.sh` (LD_PRELOAD) | Rafa | Implementado |
 | 10 | Buffer overflow (1) | `provision/linux/modules/10_memoria.sh` | Rafa | Implementado |
-| 11 | PowerShell / Bash inseguros (2) | `provision/linux/modules/11_bash_inseguro.sh` y `windows/11_powershell_inseguro.ps1` | Compañeros | Implementado ⚠️ (ver problemas conocidos) |
+| 11 | PowerShell / Bash inseguros (2) | `provision/linux/modules/11_bash_inseguro.sh` y `windows/11_powershell_inseguro.ps1` | Compañeros | Implementado |
 | 12 | Aplicación vulnerable a DoS (1) | `docker/` (`8086`, `8088`) | Compañeros | Implementado (`8086`, `8088`) |
 | 13 | Malware simulado inofensivo (1) | `provision/linux/modules/13_malware_sim.sh` | Compañeros | Implementado (EICAR + atraco) |
 | 14 | Ingeniería social (elementos) | `docker/` (`8087`) | Rafa | Implementado (`8087`) |
