@@ -82,10 +82,3 @@ vagrant destroy -f
 | 14 | Ingeniería social (elementos) | `docker/` (`8087`) | Rafa | Implementado (`8087`) |
 | 15 | Vulnerabilidad de red (1) | `provision/linux/modules/15_red.sh` (`873/tcp`) | Rafa | Implementado |
 | 16 | Vulnerabilidad física / hardware (1) | PicoSwiss (BadUSB) + estación física | Equipo | Implementado (ficha en reporte) |
-
-### Problemas conocidos (pendientes de corregir en el código)
-
-- **Conflicto en el puerto 80:** `provision/linux/modules/web.sh` instala Apache escuchando en `80/tcp`, lo que choca con el contenedor `rcr-web-intranet` (`80:80`) al levantar `docker compose`.
-- **Elemento #11 (Windows):** `setup.ps1` invoca `11_powershell_inseguro.ps1` vía `$PSScriptRoot`, ruta que no existe cuando Vagrant copia el script; usar `C:\vagrant\provision\windows\...`.
-- **Elemento #4 (Apache):** la imagen `httpd:2.4.49` tal cual no es explotable (trae `Require all denied` y sin `mod_cgi`); requiere ajustar `httpd.conf` para reproducir CVE-2021-41773.
-- **Elemento #2 (web):** sólo hay 1 de las 2 vulnerabilidades web requeridas.
