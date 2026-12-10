@@ -49,20 +49,6 @@
 | `3389/tcp` | RDP | #7 Autenticación | No habilitado en el provisioning actual |
 | `5985/tcp` | WinRM (HTTP) | Orquestación (comunicador de Vagrant) | Infraestructura |
 
-**Elementos no orientados a red (registro / sistema de archivos):**
-
-| Mecanismo | Ubicación | Elemento (Secc. 12) | Estado |
-|---|---|---|---|
-| `AlwaysInstallElevated = 1` (`HKLM` + `HKCU`) | `...\Policies\Microsoft\Windows\Installer` | #5 Escalamiento de privilegios (2/2) | Implementado ⚠️ |
-| Cuenta local `s.ortega_test` (`Simulacro#2026`, grupo `Users`) | SAM local | #7 Autenticación (2/2) | Implementado |
-| `ExecutionPolicy Unrestricted` + `Sync-Respaldos.ps1` (credencial `VERACORP\svc_respaldos` / `V3r4c0rp#2026!` en texto claro) | `C:\AdminTools\` | #11 PowerShell inseguro | Parcial ⚠️ |
-
-> **Notas de verificación (hallazgos del código actual):**
-> - ⚠️ **#5 (AlwaysInstallElevated):** la clave en `HKCU` se escribe para la cuenta de Vagrant, no para `s.ortega_test` (el atacante), y esa cuenta solo pertenece al grupo `Users` sin sesión interactiva (RDP/WinRM). Revisar para que el escalamiento sea realmente aprovechable.
-> - ⚠️ **#11 (PowerShell inseguro):** `setup.ps1` invoca `11_powershell_inseguro.ps1` vía `$PSScriptRoot`, ruta que no existe cuando Vagrant copia el script a una carpeta temporal. Usar la ruta montada `C:\vagrant\provision\windows\11_powershell_inseguro.ps1`.
-> - La ficha (Sección 4) describe el escalamiento Windows como la tarea programada `RCR-Sync-Tasas` en `C:\BankRCR\Scripts`, pero el código implementa `AlwaysInstallElevated`. Conviene unificar documentación y código.
-
----
 
 ## 3. Cuentas de Laboratorio y Flujo Encadenado (Dificultad Progresiva)
 
