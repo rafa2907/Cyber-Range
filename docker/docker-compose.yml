@@ -34,7 +34,7 @@ services:
 
   # ---------------------------------------------------------------------------
   # Puertos reservados para los siguientes servicios Docker de rcr.intra:
-  # - 8082: Elemento 2 (Vulnerabilidades web: Banca en línea / sucursal - compañeros)
+  # - 8082: Elemento 2 (Vulnerabilidades web: Banca en línea / sucursal implementado)
   # - 8083: Elemento 3 (2/2 - Inyección de código adicional)
   # - 8084: Elemento 4 (1/2 - Aplicación con CVE conocida)
   # - 8085: Elemento 4 (2/2 - Aplicación con CVE conocida)
@@ -42,6 +42,13 @@ services:
   # - 8087: Elemento 14 (Ingeniería social / portal falso de Token Bancario)
   # ---------------------------------------------------------------------------
 
+  #Elemento 2: banca en linea - Vulnearbilidad web
+  banca-web:
+    build: ./apps/banca-web
+    container_name: rcr-banca-web
+    restart: unless-stopped
+    ports:
+      - "8082:80"
   # Elemento 12: Aplicacion vulnerable a DoS - Generador de reportes (Puerto 8086)
   dos-reportes:
     build: ./apps/dos-reportes
