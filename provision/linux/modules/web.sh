@@ -2,7 +2,7 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
-PORT="${1:-8080}"
+PORT="${1:-8082}"
 WEB_ROOT="/var/www/cyberrange"
 CONF_FILE="/etc/apache2/sites-available/cyberrange.conf"
 
