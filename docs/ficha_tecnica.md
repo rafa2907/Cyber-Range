@@ -28,7 +28,7 @@
 | `80/tcp` | `rcr-web-intranet` (Portal `rcr.intra` + `robots.txt`) | Base / Reconocimiento | Implementado |
 | `873/tcp` | `rsyncd` (`conciliacion_bak`, sin cifrado) | #15 Vulnerabilidad de red | Implementado |
 | `8081/tcp` | `rcr-cmd-injection` (Diagnóstico ICMP con filtro parcial) | #3 Inyección de código (1/2) | Implementado |
-| `8082/tcp` | Reservado: Vulnerabilidades web (compañeros) | #2 Web (2) | Pendiente |
+| `8082/tcp` | Reservado: Vulnerabilidades web (compañeros) | #2 Web (2) | Implementado |
 | `8083/tcp` | `rcr-ssti-recibos` (Previsualizador Jinja2 — CWE-1336) | #3 Inyección de código (2/2) | Implementado |
 | `8084/tcp` | `rcr-apache-legacy` (`httpd:2.4.49`, CVE-2021-41773) | #4 CVE (1/2) | Implementado |
 | `8085/tcp` | `rcr-grafana-legacy` (`grafana:8.2.6`, CVE-2021-43798) | #4 CVE (2/2) | Implementado |
@@ -148,3 +148,22 @@
 - **Detección:** `ls -la /opt/rcr_muestra`; `cat /etc/cron.d/rcr_simulacion`; `grep rcr-muestra /var/log/rcr_muestra.log`; `sha256sum /opt/rcr_muestra/atraco_rcr.sh`.
 - **Detección por firma (antivirus):** `clamscan -r /opt/rcr_muestra` detecta `eicar_test.com` como Eicar-Test-Signature.
 - **Mitigación / reseteo:** `rm -rf /opt/rcr_muestra /etc/cron.d/rcr_simulacion`; en el laboratorio, reconstruir el nodo con Vagrant restablece el estado limpio.
+
+
+### Elemento #5 1/2 Linux: Elevacion de Privilegios (Escalamiento local por tarea cron con permisos debiles)
+- **Archivo IaC:** `provision/linux/modules/05_escPriv.sh` 
+- **Técnicas (MITRE ATT&CK):** T1053.003 (Scheduled Task/Job: Cron)
+- **Justificación pedagógica:** Demuestra el riesgo de que un trabajo programado en `/etc/cron.d/rcr_tareas` ejecutado como `root` (`*/2 * * * * root /opt/tareasRCR/scripts/tasas.sh`) invoque un script con permisos `777` escribible por usuarios sin privilegios, contrastando con tareas legítimas aisladas (`respaldo.sh` y `telemetria.sh` bajo `nobody` con `700`) y reforzando el uso de propiedad `root:root`, permisos restrictivos y reconstrucción limpia.
+- **IOCs:** tarea en `/etc/cron.d/rcr_tareas`; script vulnerable `/opt/tareasRCR/scripts/tasas.sh` con permisos `777`; directorios `/opt/tareasRCR/scripts` y `/var/log/tareas`; logs en `/var/log/tareas/tasas.log`, `/var/log/tareas/respaldo.log` y `/var/log/tareas/telemetria.log`.
+- **Detección:** `cat /etc/cron.d/rcr_tareas`; `ls -la /opt/tareasRCR/scripts /var/log/tareas`; `grep CRON /var/log/syslog` o `journalctl -u cron`.
+- **Detección por integridad / auditoría:** `stat -c "%a %U:%G %n" /opt/tareasRCR/scripts/*.sh` para detectar permisos `777` o archivos modificables por cualquier usuario.
+- **Mitigación / reseteo:** `chmod 700 /opt/tareasRCR/scripts/tasas.sh` (o `rm -f /etc/cron.d/rcr_tareas`); en el laboratorio, reconstruir el nodo con Vagrant restablece el estado limpio.
+
+### Elemento #5 2/2: Escalamiento local por tarea programada con permisos débiles (Scheduled Task/Job: Scheduled Task — T1053.005)
+- **Archivo IaC:** `provision/windows/modules/setup.ps1`
+- **Técnicas (MITRE ATT&CK):** T1053.005 (Scheduled Task/Job: Scheduled Task)
+- **Justificación pedagógica:** Muestra el riesgo de que una tarea programada en Windows ejecutada como `NT AUTHORITY\SYSTEM` invoque un script o binario con permisos débiles (`ACL` modificable por usuarios sin privilegios), reforzando la auditoría de permisos (`icacls`) y el endurecimiento de tareas administrativas.
+- **IOCs:** tarea programada `RCR-Sync-Tasas`; script o ejecutable objetivo `C:\BankRCR\Scripts\tasas.ps1` con permisos de escritura amplios; directorio `C:\BankRCR\Scripts`; registros en el Visor de eventos (`Microsoft-Windows-TaskScheduler/Operational` y `Security`).
+- **Detección:** `schtasks /query /fo LIST /v /tn "RCR-Sync-Tasas"`; `icacls "C:\BankRCR\Scripts\tasas.ps1"`; revisión de eventos del Programador de tareas en Event Viewer.
+- **Detección por integridad / auditoría:** `icacls "C:\BankRCR\Scripts\*.ps1"` para detectar permisos `BUILTIN\Users:(F)` o `(M)` o cuentas no privilegiadas con acceso de escritura.
+- **Mitigación / reseteo:** `icacls "C:\BankRCR\Scripts\tasas.ps1" /inheritance:r /grant:r "NT AUTHORITY\SYSTEM:(F)" "BUILTIN\Administrators:(F)"` o `schtasks /delete /tn "RCR-Sync-Tasas" /f`; en el laboratorio, reconstruir el nodo con Vagrant restablece el estado limpio.
