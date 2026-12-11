@@ -2,3 +2,4 @@ User-agent: *
 Disallow: /conciliacion/
 Disallow: /respaldos/
 # Migrado al demonio de sincronizacion interna (rsync) y consola de enlace dedicada.
+# Cabecera clave puerto 8082: LlaveBoveda "RCR12345" 

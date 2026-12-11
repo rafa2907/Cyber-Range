@@ -42,4 +42,10 @@ chmod 700 /var/log/tareas
 
 systemctl enable --now cron >/dev/null 2>&1 || systemctl restart cron >/dev/null 2>&1 || true
 
+cat << 'EOF' > /home/vagrant/Advertencia.txt
+Aviso importante: Anterior tecnico dejo configurado por defecto AlwaysIntaller Win, quitar inmediatamente
+EOF
+chown root:root /home/vagrant/Advertencia.txt
+chmod 600 /home/vagrant/Advertencia.txt
+
 echo "[+] Listo"
